@@ -1,0 +1,397 @@
+{
+  "name": "lsp-for-copilot",
+  "displayName": "LSP for Copilot",
+  "description": "Exposes LSP semantic capabilities (go-to-definition, references, hover, symbols, call/type hierarchies) as Chat Tools for GitHub Copilot",
+  "version": "1.0.0",
+  "publisher": "DJExtensions",
+  "license": "MIT",
+  "keywords": [
+    "copilot",
+    "lsp",
+    "language-server",
+    "chat-tools",
+    "code-navigation",
+    "go-to-definition",
+    "find-references",
+    "hover",
+    "call-hierarchy",
+    "type-hierarchy"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languageModelTools": [
+      {
+        "name": "lsp_goToDefinition",
+        "displayName": "Go to Definition",
+        "modelDescription": "Finds the source code location where a symbol (function, class, variable, type, etc.) is defined. Takes a file path and cursor position (1-based line and character, matching editor display). Returns the file path, line, column, and a source code snippet around the definition. Use when you already know the exact file and position. If you only know the symbol name, use lsp_findSymbol with action='definition' instead.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "definition",
+        "icon": "$(symbol-function)",
+        "userDescription": "Find where a symbol is defined",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file containing the symbol"
+            },
+            "line": {
+              "type": "number",
+              "description": "1-based line number (first line of the file is 1)"
+            },
+            "character": {
+              "type": "number",
+              "description": "1-based character offset within the line (first character is 1)"
+            }
+          },
+          "required": ["filePath", "line", "character"]
+        }
+      },
+      {
+        "name": "lsp_findReferences",
+        "displayName": "Find References",
+        "modelDescription": "Finds all locations in the workspace where a symbol is referenced or used. Takes a file path and position (1-based). Returns a list of file paths, positions, and source snippets. Use when you already know the exact position. If you only know the symbol name, use lsp_findSymbol with action='references' instead.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "references",
+        "icon": "$(references)",
+        "userDescription": "Find all references to a symbol",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file containing the symbol"
+            },
+            "line": {
+              "type": "number",
+              "description": "1-based line number (first line of the file is 1)"
+            },
+            "character": {
+              "type": "number",
+              "description": "1-based character offset within the line (first character is 1)"
+            }
+          },
+          "required": ["filePath", "line", "character"]
+        }
+      },
+      {
+        "name": "lsp_hover",
+        "displayName": "Hover Information",
+        "modelDescription": "Gets hover/tooltip information for a symbol at a position, typically including type signatures, documentation comments, and parameter info. Takes 1-based line and character. If you only know the symbol name, use lsp_findSymbol with action='hover' instead.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "hover",
+        "icon": "$(info)",
+        "userDescription": "Get type and documentation info for a symbol",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file containing the symbol"
+            },
+            "line": {
+              "type": "number",
+              "description": "1-based line number (first line of the file is 1)"
+            },
+            "character": {
+              "type": "number",
+              "description": "1-based character offset within the line (first character is 1)"
+            }
+          },
+          "required": ["filePath", "line", "character"]
+        }
+      },
+      {
+        "name": "lsp_documentSymbols",
+        "displayName": "Document Symbols",
+        "modelDescription": "Lists all symbols (functions, classes, interfaces, variables, methods, properties, etc.) defined in a document. Returns a hierarchical list with symbol names, kinds, and 1-based line numbers. Use when the user asks about the structure of a file, what's in a file, wants an outline, or needs to understand a file's API surface. The line numbers in the output can be passed directly to other position-based tools.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "symbols",
+        "icon": "$(symbol-class)",
+        "userDescription": "List all symbols in a file",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file"
+            }
+          },
+          "required": ["filePath"]
+        }
+      },
+      {
+        "name": "lsp_workspaceSymbols",
+        "displayName": "Workspace Symbol Search",
+        "modelDescription": "Searches the entire workspace for symbols matching a query string. Returns matching symbol names, kinds, file paths, and 1-based line numbers. Use when the user wants to find a class, function, or symbol by name across the whole project.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "wsSymbols",
+        "icon": "$(search)",
+        "userDescription": "Search for symbols across the workspace",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Symbol name or partial name to search for"
+            }
+          },
+          "required": ["query"]
+        }
+      },
+      {
+        "name": "lsp_callHierarchy",
+        "displayName": "Call Hierarchy",
+        "modelDescription": "Shows the call hierarchy for a function or method — either who calls it (incoming) or what it calls (outgoing) or both. Takes 1-based line and character. If you only know the symbol name, use lsp_findSymbol with action='callHierarchy_incoming' or 'callHierarchy_outgoing' instead.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "callHierarchy",
+        "icon": "$(call-incoming)",
+        "userDescription": "Show incoming/outgoing calls for a function",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file containing the function"
+            },
+            "line": {
+              "type": "number",
+              "description": "1-based line number (first line of the file is 1)"
+            },
+            "character": {
+              "type": "number",
+              "description": "1-based character offset within the line (first character is 1)"
+            },
+            "direction": {
+              "type": "string",
+              "enum": ["incoming", "outgoing", "both"],
+              "description": "Direction of calls to retrieve"
+            }
+          },
+          "required": ["filePath", "line", "character", "direction"]
+        }
+      },
+      {
+        "name": "lsp_typeHierarchy",
+        "displayName": "Type Hierarchy",
+        "modelDescription": "Shows the type hierarchy for a class or interface — supertypes (parents/base classes) or subtypes (children/implementations) or both. Takes 1-based line and character. If you only know the symbol name, use lsp_findSymbol with action='typeHierarchy_subtypes' or 'typeHierarchy_supertypes' instead.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "typeHierarchy",
+        "icon": "$(type-hierarchy)",
+        "userDescription": "Show supertypes/subtypes of a class or interface",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file containing the type"
+            },
+            "line": {
+              "type": "number",
+              "description": "1-based line number (first line of the file is 1)"
+            },
+            "character": {
+              "type": "number",
+              "description": "1-based character offset within the line (first character is 1)"
+            },
+            "direction": {
+              "type": "string",
+              "enum": ["supertypes", "subtypes", "both"],
+              "description": "Direction of hierarchy to retrieve"
+            }
+          },
+          "required": ["filePath", "line", "character", "direction"]
+        }
+      },
+      {
+        "name": "lsp_typeDefinition",
+        "displayName": "Go to Type Definition",
+        "modelDescription": "Navigates to the type definition of a symbol. For a variable, this goes to where its type is defined rather than where the variable is declared. Takes 1-based line and character.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "typeDef",
+        "icon": "$(symbol-interface)",
+        "userDescription": "Go to the type definition of a symbol",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file containing the symbol"
+            },
+            "line": {
+              "type": "number",
+              "description": "1-based line number (first line of the file is 1)"
+            },
+            "character": {
+              "type": "number",
+              "description": "1-based character offset within the line (first character is 1)"
+            }
+          },
+          "required": ["filePath", "line", "character"]
+        }
+      },
+      {
+        "name": "lsp_implementation",
+        "displayName": "Find Implementations",
+        "modelDescription": "Finds all implementations of an interface, abstract method, trait, or abstract class. Takes 1-based line and character. If you only know the symbol name, use lsp_findSymbol with action='implementation' instead — it is more reliable since it resolves the exact position automatically.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "impl",
+        "icon": "$(symbol-method)",
+        "userDescription": "Find implementations of an interface or abstract symbol",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file containing the symbol"
+            },
+            "line": {
+              "type": "number",
+              "description": "1-based line number (first line of the file is 1)"
+            },
+            "character": {
+              "type": "number",
+              "description": "1-based character offset within the line (first character is 1)"
+            }
+          },
+          "required": ["filePath", "line", "character"]
+        }
+      },
+      {
+        "name": "lsp_findSymbol",
+        "displayName": "Find Symbol by Name",
+        "modelDescription": "Finds a symbol by name in a file, then optionally runs a follow-up LSP action on it (definition, references, implementation, hover, etc.). This is the PREFERRED tool when you know the symbol name but not its exact line/character position. It resolves the position automatically via document symbols. For example, to find all implementations of a trait 'ModelProvider' in mod.rs, call with filePath, symbolName='ModelProvider', action='implementation'.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "findSym",
+        "icon": "$(symbol-keyword)",
+        "userDescription": "Find a symbol by name and optionally run an LSP action on it",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file to search for the symbol"
+            },
+            "symbolName": {
+              "type": "string",
+              "description": "The name of the symbol to find (case-insensitive, exact or partial match)"
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "definition",
+                "references",
+                "implementation",
+                "hover",
+                "typeDefinition",
+                "callHierarchy_incoming",
+                "callHierarchy_outgoing",
+                "typeHierarchy_subtypes",
+                "typeHierarchy_supertypes"
+              ],
+              "description": "Optional follow-up LSP action to run on the found symbol. If omitted, returns the symbol's position and source snippet."
+            }
+          },
+          "required": ["filePath", "symbolName"]
+        }
+      },
+      {
+        "name": "lsp_declaration",
+        "displayName": "Go to Declaration",
+        "modelDescription": "Finds the declaration of a symbol at a position. Unlike definition (which navigates to the implementation), declaration navigates to the declared type contract — e.g. a .d.ts file in TypeScript, a header file in C/C++, or an interface declaration. Takes 1-based line and character. Use when goToDefinition lands in compiled/generated code and you need the original type contract.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "declaration",
+        "icon": "$(symbol-interface)",
+        "userDescription": "Find where a symbol is declared",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file containing the symbol"
+            },
+            "line": {
+              "type": "number",
+              "description": "1-based line number (first line of the file is 1)"
+            },
+            "character": {
+              "type": "number",
+              "description": "1-based character offset within the line (first character is 1)"
+            }
+          },
+          "required": ["filePath", "line", "character"]
+        }
+      },
+      {
+        "name": "lsp_diagnostics",
+        "displayName": "Get Diagnostics",
+        "modelDescription": "Returns all diagnostics (errors, warnings, info, hints) for a file as reported by the language server. Includes severity, message, source, error code, and 1-based line/character positions. Use to check if a file has compile errors, type errors, lint warnings, or other problems. Sorted by severity (errors first).",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "diagnostics",
+        "icon": "$(warning)",
+        "userDescription": "Get errors and warnings for a file",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file to check for diagnostics"
+            }
+          },
+          "required": ["filePath"]
+        }
+      },
+      {
+        "name": "lsp_inlayHints",
+        "displayName": "Inlay Hints",
+        "modelDescription": "Returns inlay hints for a file — inline annotations that reveal inferred types, parameter names at call sites, and other implicit information that the language server knows but is not written in the source code. For example: inferred variable types, parameter name labels in function calls, return types. Use when you need to understand what types are inferred or what parameter names correspond to positional arguments.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "inlayHints",
+        "icon": "$(symbol-type-parameter)",
+        "userDescription": "Get inferred types and parameter name hints",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file to get inlay hints for"
+            }
+          },
+          "required": ["filePath"]
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit",
+    "pretest": "tsc -p . && npm run build",
+    "test": "node out/test/runTest.js",
+    "package": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.15.0",
+    "@types/vscode": "^1.100.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.3.2",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.20.0",
+    "glob": "^13.0.6",
+    "mocha": "^11.7.5",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.25.0"
+  }
+}
