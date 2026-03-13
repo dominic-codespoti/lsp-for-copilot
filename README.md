@@ -1,5 +1,9 @@
 # LSP for Copilot
 
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/DJExtensions.lsp-for-copilot?label=VS%20Code%20Marketplace&logo=visual-studio-code&color=blue)](https://marketplace.visualstudio.com/items?itemName=DJExtensions.lsp-for-copilot)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/DJExtensions.lsp-for-copilot?logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=DJExtensions.lsp-for-copilot)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > Give GitHub Copilot the same code-intelligence superpowers your editor already has.
 
 **LSP for Copilot** bridges VS Code's Language Server Protocol engine with GitHub Copilot Chat, exposing **13 semantic code-navigation tools** that Copilot can call on its own — or that you can invoke explicitly with `#tool` references.
@@ -24,7 +28,13 @@ This extension fixes all of that. Every tool wraps a real LSP request, so the an
 
 ### From the VS Code Marketplace
 
-Search for **"LSP for Copilot"** in the Extensions view (`Ctrl+Shift+X`) and click **Install**.
+**[Install from the Marketplace](https://marketplace.visualstudio.com/items?itemName=DJExtensions.lsp-for-copilot)** or search for **"LSP for Copilot"** in the Extensions view (`Ctrl+Shift+X`).
+
+Or use the Quick Open command (`Ctrl+P`):
+
+```
+ext install DJExtensions.lsp-for-copilot
+```
 
 ### From a `.vsix` file
 
@@ -142,7 +152,7 @@ This extension works with **any language** that has a VS Code language server. T
 ## 🔧 Development
 
 ```bash
-git clone https://github.com/your-org/lsp-for-copilot.git
+git clone https://github.com/dominic-codespoti/lsp-for-copilot.git
 cd lsp-for-copilot
 npm install
 ```
